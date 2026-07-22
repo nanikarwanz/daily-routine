@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-900 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Routine & Wellness Planner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.8);
+            border-radius: 9999px;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.15); opacity: 0.4; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+        .animate-breath {
+            animation: pulse-ring 4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased h-full flex flex-col bg-slate-950 text-slate-100 selection:bg-indigo-500 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header & Hero Section -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-gradient-to-tr from-amber-500 to-rose-500 rounded-xl shadow-lg shadow-rose-500/20 text-white">
+                    <i data-lucide="sun" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                         daily routine
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Active Routine</span>
+                    </h1>
+                    <p class="text-xs text-slate-400" id="current-date">Loading date...</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button onclick="resetDayProgress()" class="text-xs text-slate-400 hover:text-slate-200 bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 border border-slate-700">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    Reset Day 
+                </button>
+                <button onclick="shareProgress()" class="text-xs font-semibold text-slate-900 bg-gradient-to-r from-amber-400 to-emerald-400 hover:opacity-90 px-4 py-2 rounded-lg transition-all flex items-center gap-2 shadow-md shadow-amber-500/10 active:scale-95">
+                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                    Share Wins
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+
+        <!-- Progress Overview Banner -->
+        <div class="bg-gradient-to-r from-slate-900 via-slate-900/90 to-slate-800 p-6 rounded-2xl border border-slate-800 shadow-xl relative overflow-hidden">
+            <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+                <div class="space-y-1">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Daily Completion</span>
+                    <h2 class="text-2xl font-extrabold text-white" id="progress-percentage-text">0% Achieved Today</h2>
+                    <p class="text-sm text-slate-400">Stay positive , manifest your dreams! </p>
+                </div>
+                <div class="w-full md:w-64 space-y-2">
+                    <div class="flex justify-between text-xs font-semibold text-slate-300">
+                        <span>Tasks Completed</span>
+                        <span id="progress-count">0 / 0</span>
+                    </div>
+                    <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden p-0.5 border border-slate-700/50">
+                        <div id="progress-bar" class="bg-gradient-to-r from-amber-400 via-rose-400 to-emerald-400 h-full rounded-full transition-all duration-500 w-0"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Routine Timeline Grid -->
+        <div class="space-y-6">
+
+            <!-- 1. MORNING ROUTINE -->
+            <section class="bg-slate-900/60 rounded-2xl border border-slate-800/80 p-5 md:p-6 transition-all hover:border-amber-500/30">
+                <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-800">
+                    <div class="p-2 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                        <i data-lucide="sunrise" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-100">1. Good Morning ! </h3>
+                        <p class="text-xs text-slate-400">Today is a completely clean slate filled with brand-new possibilities. Take a deep breath, reset, and step into the day with confidence.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Wake Up Time Input Card -->
+                    <div class="p-4 bg-slate-800/50 rounded-xl border border-slate-700/50 flex flex-col justify-between space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label for="wake-time" class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+                                <i data-lucide="clock" class="w-4 h-4 text-amber-400"></i>
+                                Wake-Up Time Goal
+                            </label>
+                            <input type="time" id="wake-time" value="07:00" onchange="saveData()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:ring-1 focus:ring-amber-400 focus:outline-none">
+                        </div>
+                        <p class="text-xs text-slate-400">Setting a consistent sleep-wake cycle maximizes morning productivity.</p>
+                    </div>
+
+                    <!-- High Protein Breakfast Card -->
+                    <div class="p-4 bg-slate-800/50 rounded-xl border border-slate-700/50 flex items-center justify-between cursor-pointer hover:bg-slate-800/80 transition-colors" onclick="toggleTask('breakfast')">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="task-breakfast" class="mt-1 w-4 h-4 rounded text-emerald-500 focus:ring-emerald-500 bg-slate-900 border-slate-700 pointer-events-none">
+                            <div>
+                                <h4 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+                                    High-Protein Breakfast
+                                    <span class="text-[10px] font-medium bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded-full">30g+ Protein</span>
+                                </h4>
+                                <p class="text-xs text-slate-400 mt-1">Eggs, Greek yogurt, or protein shake to prevent mid-day crashes.</p> 
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mindful Breathing Exercise -->
+                    <div class="p-4 bg-slate-800/50 rounded-xl border border-slate-700/50 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" id="task-breath" onclick="toggleTask('breath')" class="w-4 h-4 rounded text-emerald-500 focus:ring-emerald-500 bg-slate-900 border-slate-700">
+                            <div>
+                                <h4 class="text-sm font-semibold text-slate-200">Simple Breathing Exercise</h4>
+                                <p class="text-xs text-slate-400">Center your nervous system with 2 minutes of focus.</p>
+                            </div>
+                        </div>
+                        <button onclick="openBreathModal()" class="text-xs font-medium text-amber-400 hover:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-1.5 rounded-lg border border-amber-500/30 transition-colors flex items-center gap-1">
+                            <i data-lucide="wind" class="w-3.5 h-3.5"></i>
+                            Start
+                        </button>
+                    </div>
+
+                    <!-- Coffee & Reading Habit Card -->
+                    <div class="p-4 bg-slate-800/50 rounded-xl border border-slate-700/50 flex items-center justify-between cursor-pointer hover:bg-slate-800/80 transition-colors" onclick="toggleTask('coffee-read')">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="task-coffee-read" class="mt-1 w-4 h-4 rounded text-emerald-500 focus:ring-emerald-500 bg-slate-900 border-slate-700 pointer-events-none">
+                            <div>
+                                <h4 class="text-sm font-semibold text-slate-200">Coffee & Book Session</h4>
+                                <p class="text-xs text-slate-400">Sip your favorite brew and read 5-10 pages of inspiration.</p>
+                            </div>
+                        </div>
+                        <div class="text-amber-400">
+                            <i data-lucide="coffee" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. AFTERNOON ROUTINE -->
+                        <section class="bg-slate-900/60 rounded-2xl border border-slate-800/80 p-5 md:p-6 transition-all hover:border-emerald-500/30">
+                <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-800">
+                    <div class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                        <i data-lucide="utensils" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-100">2. Lunch Time </h3>
+                        <p class="text-xs text-slate-400">Eat however you like but make sure it contain: High-protein, low-calorie meal options to fuel recovery without feeling heavy</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between bg-slate-800/40 p-3 rounded-xl border border-slate-800">
+                        <div class="flex items-center gap-3 cursor-pointer" onclick="toggleTask('Lunch-logged')">
+                            <input type="checkbox" id="task-lunch-logged" class="w-4 h-4 rounded text-emerald-500 focus:ring-emerald-500 bg-slate-900 border-slate-700 pointer-events-none">
+                            <span class="text-sm font-semibold text-slate-200">Log Healthy High-Protein Lunch</span>
+                        </div>
+                        <span class="text-xs text-slate-400">Target: &lt; 550 kcal | &gt; 40g Protein</span>
+                    </div>
+
+                    <!-- Healthy Meal Suggestions Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                        <!-- Meal Option 1 -->
+                        <div class="meal-card p-3.5 rounded-xl border border-slate-700/60 bg-slate-800/30 hover:bg-slate-800/70 transition-all cursor-pointer relative" onclick="selectMeal('Chicken Salad', '420 kcal', '48g Protein', this)">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-xs font-bold text-emerald-400">Lean Pick</span>
+                                <span class="text-[10px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded-md">420 kcal</span>
+                            </div>
+                            <h5 class="text-sm font-semibold text-slate-200">Grilled Chicken & Avocado Salad</h5>
+                            <p class="text-xs text-slate-400 mt-1">Chicken breast, leafy greens, cucumber, olive oil dressing.</p>
+                            <div class="mt-3 pt-2 border-t border-slate-700/50 flex justify-between items-center text-xs text-slate-300">
+                                <span class="font-medium text-emerald-400">48g Protein</span>
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-slate-600 select-icon"></i>
+                            </div>
+                        </div>
+
+                        <!-- Meal Option 2 -->
+                        <div class="meal-card p-3.5 rounded-xl border border-slate-700/60 bg-slate-800/30 hover:bg-slate-800/70 transition-all cursor-pointer relative" onclick="selectMeal('Salmon & Veggies', '490 kcal', '42g Protein', this)">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-xs font-bold text-amber-400">Omega-3 Rich</span>
+                                <span class="text-[10px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded-md">490 kcal</span>
+                            </div>
+                            <h5 class="text-sm font-semibold text-slate-200">Baked Salmon & Broccoli</h5>
+                            <p class="text-xs text-slate-400 mt-1">Wild salmon fillet, roasted veggies, cauliflower mash.</p>
+                            <div class="mt-3 pt-2 border-t border-slate-700/50 flex justify-between items-center text-xs text-slate-300">
+                                <span class="font-medium text-amber-400">42g Protein</span>
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-slate-600 select-icon"></i>
+                            </div>
+                        </div>
+
+                        <!-- Meal Option 3 -->
+                        <div class="meal-card p-3.5 rounded-xl border border-slate-700/60 bg-slate-800/30 hover:bg-slate-800/70 transition-all cursor-pointer relative" onclick="selectMeal('Beef Stir Fry', '460 kcal', '45g Protein', this)">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-xs font-bold text-rose-400">High Iron</span>
+                                <span class="text-[10px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded-md">460 kcal</span>
+                            </div>
+                            <h5 class="text-sm font-semibold text-slate-200">Lean Beef & Veggie Stir-Fry</h5>
+                            <p class="text-xs text-slate-400 mt-1">90/10 lean beef strips, bell peppers, low-sodium soy sauce.</p>
+                            <div class="mt-3 pt-2 border-t border-slate-700/50 flex justify-between items-center text-xs text-slate-300">
+                                <span class="font-medium text-rose-400">45g Protein</span>
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-slate-600 select-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="bg-slate-900/60 rounded-2xl border border-slate-800/80 p-5 md:p-6 transition-all hover:border-blue-500/30">
+                <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-800">
+                    <div class="p-2 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                        <i data-lucide="briefcase" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-100">3. Afternoon  </h3>
+                        <p class="text-xs text-slate-400">Dedicated hours for work, growth, and achieving your business goals</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Deep Work Block -->
+                    <div class="p-4 bg-slate-800/50 rounded-xl border border-slate-700/50 flex items-start gap-3 cursor-pointer hover:bg-slate-800/80 transition-colors" onclick="toggleTask('work-goals')">
+                        <input type="checkbox" id="task-work-goals" class="mt-1 w-4 h-4 rounded text-emerald-500 focus:ring-emerald-500 bg-slate-900 border-slate-700 pointer-events-none">
+                        <div>
+                            <h4 class="text-sm font-semibold text-slate-200">Execute Primary Business Goals</h4>
+                            <p class="text-xs text-slate-400 mt-1">Focus intensely on high-impact projects without digital distractions.</p>
+                        </div>
+                    </div> 
+
+                    <!-- Task List Note Box -->
+                    <div class="p-4 bg-slate-800/50 rounded-xl border border-slate-700/50 flex flex-col justify-between space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-blue-400 uppercase tracking-wider">Focus </span>
+                            <i data-lucide="target" class="w-4 h-4 text-slate-400"></i>
+                        </div>
+                        <input type="text" id="afternoon-focus-input" placeholder=" write down ur goals ..." onchange="saveData()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg p-2.5 focus:ring-1 focus:ring-blue-400 focus:outline-none w-full">
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. DINNER ROUTINE -->
+            <section class="bg-slate-900/60 rounded-2xl border border-slate-800/80 p-5 md:p-6 transition-all hover:border-emerald-500/30">
+                <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-800">
+                    <div class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                        <i data-lucide="utensils" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-100">4. Dinner & Nutrition</h3>
+                        <p class="text-xs text-slate-400">High-protein, low-calorie meal options to fuel recovery without feeling heavy</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between bg-slate-800/40 p-3 rounded-xl border border-slate-800">
+                        <div class="flex items-center gap-3 cursor-pointer" onclick="toggleTask('dinner-logged')">
+                            <input type="checkbox" id="task-dinner-logged" class="w-4 h-4 rounded text-emerald-500 focus:ring-emerald-500 bg-slate-900 border-slate-700 pointer-events-none">
+                            <span class="text-sm font-semibold text-slate-200">Log Healthy High-Protein Dinner</span>
+                        </div>
+                        <span class="text-xs text-slate-400">Target: &lt; 550 kcal | &gt; 40g Protein</span>
+                    </div>
+
+                    <!-- Healthy Meal Suggestions Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                        <!-- Meal Option 1 -->
+                        <div class="meal-card p-3.5 rounded-xl border border-slate-700/60 bg-slate-800/30 hover:bg-slate-800/70 transition-all cursor-pointer relative" onclick="selectMeal('Chicken Salad', '420 kcal', '48g Protein', this)">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-xs font-bold text-emerald-400">Lean Pick</span>
+                                <span class="text-[10px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded-md">420 kcal</span>
+                            </div>
+                            <h5 class="text-sm font-semibold text-slate-200">Grilled Chicken & Avocado Salad</h5>
+                            <p class="text-xs text-slate-400 mt-1">Chicken breast, leafy greens, cucumber, olive oil dressing.</p>
+                            <div class="mt-3 pt-2 border-t border-slate-700/50 flex justify-between items-center text-xs text-slate-300">
+                                <span class="font-medium text-emerald-400">48g Protein</span>
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-slate-600 select-icon"></i>
+                            </div>
+                        </div>
+
+                        <!-- Meal Option 2 -->
+                        <div class="meal-card p-3.5 rounded-xl border border-slate-700/60 bg-slate-800/30 hover:bg-slate-800/70 transition-all cursor-pointer relative" onclick="selectMeal('Salmon & Veggies', '490 kcal', '42g Protein', this)">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-xs font-bold text-amber-400">Omega-3 Rich</span>
+                                <span class="text-[10px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded-md">490 kcal</span>
+                            </div>
+                            <h5 class="text-sm font-semibold text-slate-200">Baked Salmon & Broccoli</h5>
+                            <p class="text-xs text-slate-400 mt-1">Wild salmon fillet, roasted veggies, cauliflower mash.</p>
+                            <div class="mt-3 pt-2 border-t border-slate-700/50 flex justify-between items-center text-xs text-slate-300">
+                                <span class="font-medium text-amber-400">42g Protein</span>
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-slate-600 select-icon"></i>
+                            </div>
+                        </div>
+
+                        <!-- Meal Option 3 -->
+                        <div class="meal-card p-3.5 rounded-xl border border-slate-700/60 bg-slate-800/30 hover:bg-slate-800/70 transition-all cursor-pointer relative" onclick="selectMeal('Beef Stir Fry', '460 kcal', '45g Protein', this)">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-xs font-bold text-rose-400">High Iron</span>
+                                <span class="text-[10px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded-md">460 kcal</span>
+                            </div>
+                            <h5 class="text-sm font-semibold text-slate-200">Lean Beef & Veggie Stir-Fry</h5>
+                            <p class="text-xs text-slate-400 mt-1">90/10 lean beef strips, bell peppers, low-sodium soy sauce.</p>
+                            <div class="mt-3 pt-2 border-t border-slate-700/50 flex justify-between items-center text-xs text-slate-300">
+                                <span class="font-medium text-rose-400">45g Protein</span>
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-slate-600 select-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. GYM & MINDSET ROUTINE -->
+            <section class="bg-slate-900/60 rounded-2xl border border-slate-800/80 p-5 md:p-6 transition-all hover:border-purple-500/30">
+                <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-800">
+                    <div class="p-2 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                        <i data-lucide="dumbbell" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-100">5. Evening Gym & Mental Reset</h3>
+                        <p class="text-xs text-slate-400">Leave negative thoughts behind, release stress, and cleanse your mind</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Clear Mind Prompt -->
+                    <div class="p-4 bg-slate-800/50 rounded-xl border border-slate-700/50 flex items-start gap-3 cursor-pointer hover:bg-slate-800/80 transition-colors" onclick="toggleTask('mindset-clear')">
+                        <input type="checkbox" id="task-mindset-clear" class="mt-1 w-4 h-4 rounded text-emerald-500 focus:ring-emerald-500 bg-slate-900 border-slate-700 pointer-events-none">
+                        <div>
+                            <h4 class="text-sm font-semibold text-slate-200 flex items-center gap-1.5">
+                                Mind Clearance Check
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-purple-400"></i>
+                            </h4>
+                            <p class="text-xs text-slate-400 mt-1">Leave all work stress & negative thoughts outside the gym doors.</p>
+                        </div>
+                    </div>
+
+                    <!-- Workout Exercise -->
+                    <div class="p-4 bg-slate-800/50 rounded-xl border border-slate-700/50 flex items-start gap-3 cursor-pointer hover:bg-slate-800/80 transition-colors" onclick="toggleTask('gym-session')">
+                        <input type="checkbox" id="task-gym-session" class="mt-1 w-4 h-4 rounded text-emerald-500 focus:ring-emerald-500 bg-slate-900 border-slate-700 pointer-events-none">
+                        <div>
+                            <h4 class="text-sm font-semibold text-slate-200">Gym Workout Session</h4>
+                            <p class="text-xs text-slate-400 mt-1">Lat Pulldowns, Seated Rows, Shoulder Lateral Raises & Cardio.</p>
+                        </div>
+                    </div>
+
+                    <!-- Shower & Refresh -->
+                    <div class="p-4 bg-slate-800/50 rounded-xl border border-slate-700/50 flex items-start gap-3 cursor-pointer hover:bg-slate-800/80 transition-colors" onclick="toggleTask('post-shower')">
+                        <input type="checkbox" id="task-post-shower" class="mt-1 w-4 h-4 rounded text-emerald-500 focus:ring-emerald-500 bg-slate-900 border-slate-700 pointer-events-none">
+                        <div>
+                            <h4 class="text-sm font-semibold text-slate-200 flex items-center gap-1.5">
+                                Warm Shower & Wash
+                                <i data-lucide="shower-head" class="w-3.5 h-3.5 text-blue-400"></i>
+                            </h4>
+                            <p class="text-xs text-slate-400 mt-1">Cleanse your body, relax sore muscles, and prepare for rest.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. NIGHT & SLEEP ROUTINE -->
+            <section class="bg-slate-900/60 rounded-2xl border border-slate-800/80 p-5 md:p-6 transition-all hover:border-indigo-500/30">
+                <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-800">
+                    <div class="p-2 rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                        <i data-lucide="moon" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-100">6. Night & Sleep Boundaries</h3>
+                        <p class="text-xs text-slate-400">Wind down smoothly—strictly sleep before 2:00 AM for optimal cell recovery</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Bedtime Selector -->
+                    <div class="p-4 bg-slate-800/50 rounded-xl border border-slate-700/50 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label for="bed-time" class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+                                <i data-lucide="bed" class="w-4 h-4 text-indigo-400"></i>
+                                Target Bedtime
+                            </label>
+                            <input type="time" id="bed-time" value="23:30" onchange="validateBedtime()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:ring-1 focus:ring-indigo-400 focus:outline-none">
+                        </div>
+                        <div id="bedtime-status" class="p-2.5 rounded-lg text-xs font-medium bg-slate-900/80 border border-slate-800 text-slate-300">
+                            <!-- Dynamic sleep validation status insertion -->
+                        </div>
+                    </div>
+
+                    <!-- Screen Off Habit -->
+                    <div class="p-4 bg-slate-800/50 rounded-xl border border-slate-700/50 flex items-center justify-between cursor-pointer hover:bg-slate-800/80 transition-colors" onclick="toggleTask('sleep-ready')">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="task-sleep-ready" class="mt-1 w-4 h-4 rounded text-emerald-500 focus:ring-emerald-500 bg-slate-900 border-slate-700 pointer-events-none">
+                            <div>
+                                <h4 class="text-sm font-semibold text-slate-200">Screens Off & Lights Dim</h4>
+                                <p class="text-xs text-slate-400">Disconnect phones/laptops 30 minutes before closing your eyes.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Breathing Exercise Modal Overlay -->
+    <div id="breath-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-6 text-center space-y-6 relative shadow-2xl">
+            <button onclick="closeBreathModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div>
+                <span class="text-xs font-bold text-amber-400 uppercase tracking-widest">Mindful Moment</span>
+                <h3 class="text-xl font-bold text-white mt-1">4-7-8 Breathing Guide</h3>
+                <p class="text-xs text-slate-400 mt-1">Inhale deeply, hold calmly, and release all tension.</p>
+            </div>
+
+            <!-- Animated Circle -->
+            <div class="relative w-36 h-36 mx-auto flex items-center justify-center">
+                <div id="breath-circle" class="absolute inset-0 rounded-full bg-gradient-to-tr from-amber-500/20 to-emerald-500/20 border-2 border-amber-400/40 animate-breath"></div>
+                <span id="breath-phase" class="text-base font-bold text-slate-200 relative z-10">Breathe In</span>
+            </div>
+
+            <p class="text-xs text-slate-400 italic">Repeat for 3 cycles to calm your mind.</p>
+
+            <button onclick="finishBreathing()" class="w-full py-2.5 bg-gradient-to-r from-amber-500 to-emerald-500 hover:opacity-90 text-slate-950 font-bold rounded-xl text-xs transition-all">
+                Done & Mark Complete
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        const tasks = [
+            'breakfast',
+            'breath',
+            'coffee-read',
+            'work-goals',
+            'dinner-logged',
+            'mindset-clear',
+            'gym-session',
+            'post-shower',
+            'sleep-ready'
+        ];
+
+        let selectedMealName = "";
+
+        window.onload = function() {
+            lucide.createIcons();
+            
+            // Set formatted date
+            const options = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+            document.getElementById('current-date').innerText = new Date().toLocaleDateString('en-US', options);
+
+            // Load saved state
+            loadSavedData();
+            validateBedtime();
+            updateProgress();
+        };
+
+        function toggleTask(taskId) {
+            const checkbox = document.getElementById(`task-${taskId}`);
+            if (checkbox) {
+                checkbox.checked = !checkbox.checked;
+                saveData();
+                updateProgress();
+
+                if (checkbox.checked) {
+                    showToast('Task completed! Keep the momentum going 🔥', 'success');
+                }
+            }
+        }
+
+        function updateProgress() {
+            let completed = 0;
+            tasks.forEach(id => {
+                const el = document.getElementById(`task-${id}`);
+                if (el && el.checked) completed++;
+            });
+
+            const total = tasks.length;
+            const percentage = Math.round((completed / total) * 100);
+
+            document.getElementById('progress-count').innerText = `${completed} / ${total}`;
+            document.getElementById('progress-percentage-text').innerText = `${percentage}% Achieved Today`;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+        }
+
+        function selectMeal(name, calories, protein, element) {
+            // Remove highlight from all cards
+            document.querySelectorAll('.meal-card').forEach(card => {
+                card.classList.remove('border-emerald-500', 'bg-emerald-500/10');
+                const icon = card.querySelector('.select-icon');
+                if (icon) icon.classList.replace('text-emerald-400', 'text-slate-600');
+            });
+
+            // Highlight selected card
+            element.classList.add('border-emerald-500', 'bg-emerald-500/10');
+            const icon = element.querySelector('.select-icon');
+            if (icon) icon.classList.replace('text-slate-600', 'text-emerald-400');
+
+            selectedMealName = `${name} (${calories}, ${protein})`;
+            
+            // Auto check dinner task
+            const dinnerCheckbox = document.getElementById('task-dinner-logged');
+            if (!dinnerCheckbox.checked) {
+                dinnerCheckbox.checked = true;
+                updateProgress();
+            }
+
+            saveData();
+            showToast(`Selected: ${name}`, 'info');
+        }
+
+        let breathInterval;
+        function openBreathModal() {
+            document.getElementById('breath-modal').classList.remove('hidden');
+            const phaseText = document.getElementById('breath-phase');
+            let step = 0;
+            
+            const phases = ['Breathe In (4s)', 'Hold Breath (7s)', 'Exhale Slowly (8s)'];
+            phaseText.innerText = phases[0];
+
+            breathInterval = setInterval(() => {
+                step = (step + 1) % phases.length;
+                phaseText.innerText = phases[step];
+            }, 4000);
+        }
+
+        function closeBreathModal() {
+            document.getElementById('breath-modal').classList.add('hidden');
+            if (breathInterval) clearInterval(breathInterval);
+        }
+
+        function finishBreathing() {
+            closeBreathModal();
+            const breathCheckbox = document.getElementById('task-breath');
+            if (!breathCheckbox.checked) {
+                breathCheckbox.checked = true;
+                saveData();
+                updateProgress();
+            }
+            showToast('Mindfulness session complete!', 'success');
+        }
+
+        function validateBedtime() {
+            const bedTimeInput = document.getElementById('bed-time').value;
+            const bedtimeStatus = document.getElementById('bedtime-status');
+
+            if (!bedTimeInput) return;
+
+            const [hours, minutes] = bedTimeInput.split(':').map(Number);
+
+            // Warning rule: Sleep between 02:01 AM and 05:00 AM is flagged
+            if (hours >= 2 && hours < 5) {
+                bedtimeStatus.className = "p-2.5 rounded-lg text-xs font-semibold bg-rose-500/10 border border-rose-500/30 text-rose-300 flex items-center gap-2";
+                bedtimeStatus.innerHTML = `
+                    <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 flex-shrink-0"></i>
+                    <span><strong>Past 2:00 AM Limit!</strong> Sleeping past 2:00 AM disrupts vital recovery cycles. Please adjust to an earlier time.</span>
+                `;
+            } else {
+                bedtimeStatus.className = "p-2.5 rounded-lg text-xs font-medium bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 flex items-center gap-2";
+                bedtimeStatus.innerHTML = `
+                    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 flex-shrink-0"></i>
+                    <span>Optimal Bedtime Target (${bedTimeInput})! Rest early for clear morning energy.</span>
+                `;
+            }
+            lucide.createIcons();
+            saveData();
+        }
+
+        function saveData() {
+            const state = {
+                wakeTime: document.getElementById('wake-time').value,
+                bedTime: document.getElementById('bed-time').value,
+                focusInput: document.getElementById('afternoon-focus-input').value,
+                tasks: {},
+                selectedMealName: selectedMealName
+            };
+
+            tasks.forEach(id => {
+                const el = document.getElementById(`task-${id}`);
+                if (el) state.tasks[id] = el.checked;
+            });
+
+            try {
+                localStorage.setItem('dailyRoutineState', JSON.stringify(state));
+            } catch(e) {
+                console.warn('LocalStorage unavailable');
+            }
+        }
+
+        function loadSavedData() {
+            try {
+                const saved = localStorage.getItem('dailyRoutineState');
+                if (!saved) return;
+
+                const state = JSON.parse(saved);
+                if (state.wakeTime) document.getElementById('wake-time').value = state.wakeTime;
+                if (state.bedTime) document.getElementById('bed-time').value = state.bedTime;
+                if (state.focusInput) document.getElementById('afternoon-focus-input').value = state.focusInput;
+
+                if (state.tasks) {
+                    tasks.forEach(id => {
+                        const el = document.getElementById(`task-${id}`);
+                        if (el && state.tasks[id] !== undefined) el.checked = state.tasks[id];
+                    });
+                }
+            } catch(e) {
+                console.warn('Error loading save state');
+            }
+        }
+
+        function resetDayProgress() {
+            tasks.forEach(id => {
+                const el = document.getElementById(`task-${id}`);
+                if (el) el.checked = false;
+            });
+            document.getElementById('afternoon-focus-input').value = '';
+            saveData();
+            updateProgress();
+            showToast('Day reset successfully!', 'info');
+        }
+
+        function shareProgress() {
+            let completed = 0;
+            tasks.forEach(id => {
+                const el = document.getElementById(`task-${id}`);
+                if (el && el.checked) completed++;
+            });
+
+            const percent = Math.round((completed / tasks.length) * 100);
+            const summaryText = `🌅 My Daily Routine Progress Today:\n` +
+                `✅ Completion Rate: ${percent}%\n` +
+                `⏰ Wake up time: ${document.getElementById('wake-time').value}\n` +
+                `💼 Focus: ${document.getElementById('afternoon-focus-input').value || 'Business goals'}\n` +
+                `🌙 Target Bedtime: ${document.getElementById('bed-time').value} (Strictly before 2 AM!)\n\n` +
+                `Organize your routine & stay accountable with me!`;
+
+            // Clipboard fallback mechanism
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(summaryText).then(() => {
+                    showToast('Summary copied to clipboard! Share it with friends.', 'success');
+                }).catch(() => fallbackCopy(summaryText));
+            } else {
+                fallbackCopy(summaryText);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Summary copied to clipboard!', 'success');
+            } catch (err) {
+                showToast('Failed to copy. Try selecting manually.', 'warning');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const bgClass = type === 'success' ? 'bg-emerald-600 text-white' : 
+                            type === 'warning' ? 'bg-amber-600 text-white' : 'bg-slate-800 text-slate-100 border border-slate-700';
+
+            toast.className = `px-4 py-3 rounded-xl shadow-xl text-xs font-semibold ${bgClass} transition-all duration-300 transform translate-y-2 opacity-0 flex items-center gap-2 pointer-events-auto`;
+            toast.innerHTML = `<span>${message}</span>`;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+
+
+
+ 
